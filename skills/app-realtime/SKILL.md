@@ -125,26 +125,13 @@ t.onHostChange(({ isMe, reason, hostEpoch, checkpoint }) => {
 
 It moves when the host's connection, messages, or visible page are gone for `host_grace_seconds` (default 5). Each change bumps `hostEpoch`; `t.isHost()` is always current; a stale host's sends are dropped (`'undelivered'`, `'stale-host'`). Peers see page visibility: `peerInfo(sid).visible`, `onPeerVisibility`. Successors, `setSuccessors` / `transferHost`, in-flight messages: [app-realtime-reference](https://docs.gipity.ai/skills/app-realtime-reference.html).
 
-**Multi-room primitives** (what party is built on) - one client, many rooms:
-
-```js
-import { createRealtime, createDirectory } from '@gipity/realtime';
-const rt = createRealtime();
-const lobby = await rt.join('lobby');             // joinOrCreate a shared room
-const match = await rt.create('match');           // a fresh match instance
-const other = await rt.joinById(roomId, 'match'); // join an advertised one
-const only  = await rt.joinExisting('match', { scope: code }); // join, NEVER create
-```
-
-All four throw `RealtimeJoinError` on failure. `createDirectory(lobby)` turns the lobby into a heartbeat'd listing of open rooms.
+**Multi-room primitives** (what party is built on): one client joins many rooms with `rt.join` (join or create), `rt.create`, `rt.joinById` and `rt.joinExisting` (join, never create), all throwing `RealtimeJoinError`; `createDirectory(lobby)` turns a lobby into a listing of open rooms. Signatures: the kit README's "Rooms" section.
 
 **Scope - many spaces from one provisioned room.** `scope` is an opaque partition key: same `(room, scope)` → same instance, different scope → separate instance of the same provisioned room. Key it off a URL param so one app link serves many independent teams/sessions. **Never derive the room NAME from a URL** - unprovisioned room names are rejected by the server; derive the scope.
 
 **Reading state right after a join** - joins resolve before the room's state has synced, so `channel.get(key)` is `undefined` until the first sync. To read state at once (e.g. a lobby joiner inspecting the host's match), `await new Promise((r) => channel.onReady(r))` first; otherwise drive the UI from `channel.onChange`.
 
-**Reconnection is automatic** - an unclean drop is recovered via the reconnection token with the session id preserved (channels and seats survive a blip within the room's seat hold). Observe it with `rt.on('reconnecting')` / `'reconnected'` / `'lost'`. A realtime server restart (a platform deploy) ends every room: clients get `'lost'` and should re-join; room state (checkpoints included) is not persisted across it.
-
-**Delivery guarantees during reconnect and handoff:** nothing is queued or replayed. A peer that is away misses broadcasts (a send targeted only at it comes back `'undelivered'`); after `'reconnected'` it gets new messages only, while the data map, player list, and current host resync. Messages that reached an old host are not redelivered to its successor. Full rules, reloads and crashes: [app-realtime-reference](https://docs.gipity.ai/skills/app-realtime-reference.html).
+**Reconnection is automatic:** an unclean drop resumes with the same session id within the seat hold (`rt.on('reconnecting' | 'reconnected' | 'lost')`). Nothing is queued or replayed across a drop or a handoff: an away peer misses broadcasts, and after `'reconnected'` it gets new messages plus a full resync of shared state. A platform deploy ends every room (clients get `'lost'` and re-join; checkpoints are not kept). Full rules: "Rejoining and reloads" and "Delivery guarantees during reconnect and handoff" in [app-realtime-reference](https://docs.gipity.ai/skills/app-realtime-reference.html).
 
 Worked references: the kit's `examples/` has one file per app shape (chat, kanban, lobby, party game, couch controllers, ...). Room names still need provisioning - see below.
 
@@ -195,7 +182,7 @@ await rt.connect();
 
 The presence channel's surface is exactly: `setLocal(obj)`, `local()`, `peers()` (a Map), `onChange(cb)` / `onJoin(cb)` / `onLeave(cb)` (all fire per peer as `cb(sid, peer)`; `onLeave` gets just `sid`), and `metrics()`. There is **no `set()`**, and no callback ever receives the whole roster - always rebuild from `peers()`.
 
-Plain `setLocal(obj)` needs **no adapter** - payloads are merged into peer records with an `Object.assign`. A custom presence adapter (`{ encode, apply, newPeer }`, e.g. for quantized positions) is only for controlling the wire format - its contract is documented in the kit's README ("The presence adapter contract") and `contracts/adapter.contract.md` - the same rule as every other kit internal: the README and `examples/` are the reference, `lib/` is not.
+Plain `setLocal(obj)` needs **no adapter** (payloads merge into peer records). A custom presence adapter only controls the wire format (e.g. quantized positions): its contract is in the kit README ("The presence adapter contract").
 
 ## Messages from your functions (stop polling)
 
@@ -280,6 +267,6 @@ When an app fields **both bot and human players**, anything a bot can do on its 
 - Scope values and room ids are visible to anyone with the app's public token (the lobby lists them), so treat a room code as a convenience, not a secret
 
 ## Related
-- [app-realtime-reference](https://docs.gipity.ai/skills/app-realtime-reference.html) - host handoff, reload, and delivery rules for the kit; the raw Colyseus client: connecting without the kit, room discovery over REST, relay + state room message patterns, turn-based games, and the safe state-room initialization boilerplate
+- [app-realtime-reference](https://docs.gipity.ai/skills/app-realtime-reference.html) - full host handoff, reload and delivery rules; the raw client without the kit (room discovery, relay and state message patterns, turn-based games, state-room boilerplate)
 - [app-debugging-reference](https://docs.gipity.ai/skills/app-debugging-reference.html) - "Multiplayer apps": the two-client `page test --observe` check and the URL-param test mode
 - [realtime-scheduled-app](https://docs.gipity.ai/skills/realtime-scheduled-app.html) - end-to-end recipe combining presence + messages with a database and a scheduled poster
