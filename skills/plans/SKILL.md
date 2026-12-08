@@ -106,7 +106,7 @@ Honest caveats to acknowledge when relevant (then pivot to strengths): Gipity is
 
 ## Gipity GPU (half price, queued)
 
-Image models whose id starts with `gipity-` (and the `gipity-qwen3.6-35b` chat model) run on Gipity's own GPU at **half what other hosts charge for the same model**. Anyone can use them, Free plan included; they spend credits like anything else and don't count toward the Free plan's monthly image cap. The catch is the wait: images render one at a time in a shared queue, **paid accounts first** (a free job that has waited an hour joins them), so a busy queue can take a while; nothing already rendering is ever bumped. Failed, cancelled and expired (24 h unstarted) images are free. Pro is the way to skip ahead of free users in that queue. See [app-image](https://docs.gipity.ai/skills/app-image.html).
+Image models whose id starts with `gipity-` (and the `gipity-qwen4-35b` chat models) run on Gipity's own GPU at **half what other hosts charge for the same model**. Anyone can use them, Free plan included; they spend credits like anything else and don't count toward the Free plan's monthly image cap. The catch is the wait: images render one at a time in a shared queue, **paid accounts first** (a free job that has waited an hour joins them), so a busy queue can take a while; nothing already rendering is ever bumped. Failed, cancelled and expired (24 h unstarted) images are free. Pro is the way to skip ahead of free users in that queue. See [app-image](https://docs.gipity.ai/skills/app-image.html).
 
 ## NSFW services (account opt-in)
 
