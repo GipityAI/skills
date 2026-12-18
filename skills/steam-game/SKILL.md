@@ -116,6 +116,8 @@ Any client can use plain HTTPS against `https://a.gipity.ai/api/<appGuid>`:
 
 The sign-in `user` is `{ guid, displayName, avatarUrl, provider, providerUserId, isNew, nameConflict }`.
 
+Your own game server can check a player's access token by itself, without calling Gipity: verify it ES256 against the app's public keys at `GET /api/<appGuid>/.well-known/jwks.json` and read `sub` (the player's guid), `name` and `pui` (their SteamID64 for Steam players). How, and what an offline check can't see: [app-users](https://docs.gipity.ai/skills/app-users.html#native-clients). Give the server a project API key (`gipity key create`, scoped to the functions it calls) to write match results.
+
 The ticket identity must be exactly `gipity`. The access token (the Bearer) lasts 1 hour and the refresh token 60 days from when it was issued; `/auth/refresh` trades a refresh token for a new pair, so a game played at least every 60 days never has to sign in again. Refresh a minute before `accessTokenExpiresAt` and once on a 401. A refresh token works once: sending a retired one revokes that device's session, so refresh from one place at a time. When `/auth/refresh` itself returns 401 (revoked, expired, or the player was signed out everywhere), sign in again with a fresh Steam ticket or the same device secret. Details: [app-users](https://docs.gipity.ai/skills/app-users.html#native-clients).
 
 ### Display names
