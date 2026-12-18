@@ -104,7 +104,7 @@ Any client can use plain HTTPS against `https://a.gipity.ai/api/<appGuid>`:
 
 | Call | Body | Returns |
 |---|---|---|
-| `POST /auth/steam` | `{ ticket, deviceLabel? }`: the bytes from `GetAuthTicketForWebApi("gipity")`, hex-encoded. Add `"link": true` with a guest's Bearer token to link. | `{ data: { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, user } }` |
+| `POST /auth/steam` | `{ ticket, deviceLabel? }`: the bytes from `GetAuthTicketForWebApi("gipity")`, hex-encoded. Add `"link": true` with a guest's or email player's Bearer token to add Steam to that player (409 if they already have Steam). | `{ data: { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, user } }` |
 | `POST /auth/guest` | `{ deviceSecret, displayName?, deviceLabel? }`: 32-256 random characters the client generates once and keeps | same |
 | `POST /auth/refresh` | `{ refreshToken }` | `{ data: { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt } }`; the old refresh token is retired |
 | `POST /auth/signout` | `{ refreshToken }`; `?everywhere=1` for every device | `{ data: { signedOut } }` |
@@ -135,7 +135,7 @@ The ticket identity must be exactly `gipity`. The access token (the Bearer) last
 
 ### Adding an email to a guest
 
-A guest can add an email later and keep everything: `POST /auth/email/start { email }`, then `POST /auth/email/verify { email, code, "link": true }` with the guest's access token as `Authorization: Bearer`. They can then sign in with an email code on another device and land on the same player. 409 `EMAIL_IN_USE` means another player already has that email.
+A guest can add an email later and keep everything: `POST /auth/email/start { email }`, then `POST /auth/email/verify { email, code, "link": true }` with the guest's access token as `Authorization: Bearer`. They can then sign in with an email code on another device and land on the same player. 409 `EMAIL_IN_USE` means another player already has that email. A Steam player can add an email the same way and stays a Steam player: tokens, `ctx.auth.identity` and leaderboard friends matching keep their SteamID64.
 
 ### Deleting a player
 

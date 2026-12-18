@@ -67,7 +67,7 @@ Over HTTPS: `POST /api/<appGuid>/fn/leaderboard-submit` with the same body, and 
 
 - **Periods:** a kind for the current window (`all`, `day`, `week`, `month`, `season`) or a key for a past one (`2026-09-28`, `2026-W39`, `2026-09`, `season:Season 1`). The default is all-time when the board keeps it, else its first period. A period the board doesn't keep comes back as `{ error }`.
 - **Submit results:** `improved` has one flag per period the board keeps; `rank` and `personalBest` are for the main period (all-time, or the board's first period). Every accepted run updates every period's personal best it beats.
-- **Entries:** `{ rank, entryId, userGuid, playerRef, displayName, score, tiebreak, splits, meta, gameVersion, hasGhost, updatedAt }`. `playerRef` is `steam:<SteamID64>` for Steam players. `displayName` is the name the player had when they set that personal best; a renamed player's entries update with their next improving run.
+- **Entries:** `{ rank, entryId, userGuid, playerRef, displayName, score, tiebreak, splits, meta, gameVersion, hasGhost, updatedAt }`. `playerRef` is `steam:<SteamID64>` for Steam players (`guest:...`, `google:...` and so on for others), and null for email-code players, since entries are public and their id is their address. `displayName` is the name the player had when they set that personal best; a renamed player's entries update with their next improving run.
 - **Replays ("ghosts")** are opaque bytes (base64 over the wire) kept with each personal best, up to `max_ghost_bytes`: a racing line, an input log, a puzzle solution. Record positions, not inputs, if the physics isn't deterministic across machines.
 - Bad input (an unknown board or period) comes back as `{ error }` in the result.
 
