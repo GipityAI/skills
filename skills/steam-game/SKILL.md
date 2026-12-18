@@ -133,7 +133,13 @@ The ticket identity must be exactly `gipity`. The access token (the Bearer) last
 - Turning it on when players already share a name never fails: the earliest player keeps it, and the later ones keep theirs too but sign in with `nameConflict: true` until they rename. The CLI reports how many. Turning it off stops checking.
 - A deleted player's name is free again.
 
+### Adding an email to a guest
+
+A guest can add an email later and keep everything: `POST /auth/email/start { email }`, then `POST /auth/email/verify { email, code, "link": true }` with the guest's access token as `Authorization: Bearer`. They can then sign in with an email code on another device and land on the same player. 409 `EMAIL_IN_USE` means another player already has that email.
+
 ### Deleting a player
+
+`GET /auth/player/export` gives the signed-in player a copy of their data (for data-access requests): their account, sign-in methods and sessions, plus whatever your functions declared with `hooks: [user_exported]` return (the leaderboard kit ships one). Details: [app-users](https://docs.gipity.ai/skills/app-users.html).
 
 `DELETE /auth/player` erases the player (for account-deletion requests). Your app's data about them is erased first: every function declared with `hooks: [user_deleted]` in `gipity.yaml` runs with `ctx.trigger = { type: 'user_deleted', userGuid }`, and the leaderboard kit ships one. If any of them fails, nothing is deleted and the call returns 502 `PLAYER_CLEANUP_FAILED`; retry it later. Keep your own per-player tables clean the same way:
 

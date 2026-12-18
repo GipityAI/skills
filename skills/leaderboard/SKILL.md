@@ -88,6 +88,8 @@ Also `unban` and `bans`. A ban deletes the player's entries and hides them from 
 
 **Deleted players are erased automatically.** The kit's `leaderboard-player-deleted` function is declared with `hooks: [user_deleted]`, so when an app player deletes their account (`DELETE /api/<appGuid>/auth/player`) the platform runs it first: it deletes their entries (which carry their display name), their submission log, any ban, and the ghosts only they used. If it fails, the player is not deleted and the call returns 502 `PLAYER_CLEANUP_FAILED`, so the game can retry; see why with `gipity logs fn leaderboard-player-deleted`. Nobody else can call it (it's `auth: member` and refuses calls the platform didn't trigger). To erase someone by hand (e.g. a Gipity-account user who asked), use `gipity fn call leaderboard-admin '{"action":"purge","userGuid":"u_..."}'`.
 
+**Players' exports include their runs.** `leaderboard-player-exported` is declared with `hooks: [user_exported]`, so a player's data export (`GET /api/<appGuid>/auth/player/export`) holds their personal bests, their newest 1,000 submissions (accepted or not, with the reason) and any ban. Replays are listed by ghost id, not inlined. An app that installed the kit earlier gets it by re-running `gipity add leaderboard` and deploying.
+
 ## Limits of the checks
 
 These are plausibility checks. A careful cheater can submit a believable fake, so review the rejected-submissions log and ban. Replay bytes aren't inspected. Real cheat resistance needs the game to run on a server, which this kit doesn't do.
